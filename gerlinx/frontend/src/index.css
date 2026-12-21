@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.rec-dot { animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.spinner {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 4px solid #e2e8f0; border-top-color: #d97706;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Admin report: print only the report itself, on A4. */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .print-break { break-before: page; }
+}
+@page { size: A4; margin: 14mm; }
