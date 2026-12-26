@@ -47,7 +47,7 @@ jobs:
             BACKUP_FILE="$BACKUP_DIR/pre_deploy_${IMAGE_TAG}_$(date +%F_%H%M%S).sql"
 
             docker compose exec -T db \
-              pg_dump -U portal gerlinx_db > "$BACKUP_FILE"
+              pg_dump -U gerlinx gerlinx > "$BACKUP_FILE"
 
             test -s "$BACKUP_FILE"
 
