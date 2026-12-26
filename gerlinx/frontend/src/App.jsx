@@ -30,7 +30,7 @@ export default function App() {
 
   // Startup: read URL params (payment redirect, reset link) and restore the session.
   useEffect(() => {
-    api("/config").then((c) => setTestMode(c.testMode)).catch(() => {});
+    api("/config").then((c) => setTestMode(c.testMode)).catch(() => { });
 
     const params = new URLSearchParams(window.location.search);
     const payment = params.get("payment");
@@ -136,7 +136,7 @@ export default function App() {
         <div className="max-w-xl mx-auto flex justify-between items-center">
           <div>
             <h1 className="text-lg font-bold tracking-tight">GerLinx<span className="text-amber-400">.de</span></h1>
-            <p className="text-xs text-slate-300">German Oral Proficiency Test · 10 Questions</p>
+            <p className="text-xs text-slate-300">German Oral Proficiency Test</p>
           </div>
           {user && (
             <button onClick={logout} className="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded">Logout</button>
