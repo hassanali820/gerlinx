@@ -1,69 +1,29 @@
-name: Gerlinx Deploy
+name: Deploy gerlinx to VPS
 
 on:
   push:
-    branches: ["main"]
-  workflow_dispatch:
+    branches:
+      - main
 
 concurrency:
-  group: gerlinx-deploy-${{ github.ref }}
+  group: deploy-gerlinx-main
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
-
     steps:
-      - name: Configure SSH
-        uses: webfactory/ssh-agent@v0.9.0
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.3
         with:
-          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
-
-      - name: Trust VPS host key
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
-
-      - name: Pull latest code, backup DB, and rebuild on VPS
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          ssh "$VPS_USER@$VPS_HOST" "IMAGE_TAG='$IMAGE_TAG' bash -s" << 'EOF'
-            set -euo pipefail
-
-            APP_DIR="/root/gerlinx"
-            BACKUP_DIR="/var/backups/gerlinx"
-
-            mkdir -p "$BACKUP_DIR"
-            cd "$APP_DIR"
-
-            echo "Creating pre-deployment database backup..."
-
-            BACKUP_FILE="$BACKUP_DIR/pre_deploy_${IMAGE_TAG}_$(date +%F_%H%M%S).sql"
-
-            docker compose exec -T db \
-              pg_dump -U gerlinx gerlinx > "$BACKUP_FILE"
-
-            test -s "$BACKUP_FILE"
-
-            echo "Database backup completed: $BACKUP_FILE"
-
-            echo "Pulling latest code..."
-
-            git pull --ff-only origin main
-
-            echo "Rebuilding and deploying application..."
-
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd /root/gerlinx
+            git fetch origin main
+            git reset --hard origin/main
             docker compose up -d --build --remove-orphans
-
-            echo "Checking deployment status..."
-
-            docker compose ps
-
-            echo "Deployment completed successfully!"
-          EOF
+            docker image prune -f
